@@ -1,0 +1,45 @@
+node_modules/
+target/
+.anchor/
+.DS_Store
+
+# Build output
+frontend/dist/
+*.tsbuildinfo
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+.env.*
+frontend/.env.*
+
+# Keep example env files
+!.env.example
+!frontend/.env.example
+!frontend/.env.localnet
+!frontend/.env.devnet
+
+# Local credentials and tool settings
+id.json
+*-keypair.json
+*keypair*.json
+*wallet*.json
+keypairs/
+keys/
+*.pem
+*.key
+.claude/settings.local.json
+*.log
+
+# Test artifacts
+test-ledger/
+surfpool-data/
+.surfpool/
+
+# Compiled JS output (from TypeScript)
+scripts/*.js
+tests/*.js

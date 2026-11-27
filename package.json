@@ -1,0 +1,36 @@
+{
+  "name": "anchor-staking-token",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "lint": "prettier --check .",
+    "lint:fix": "prettier --write .",
+    "security:audit": "cargo install solana-soteria --locked 2>/dev/null; soteria -p programs/anchor-staking-token",
+    "test": "pnpm test:integration:existing",
+    "test:integration:existing": "node --import tsx ./node_modules/mocha/bin/mocha.js --timeout 1000000 tests/anchor-staking-token.ts",
+    "test:offline": "node --experimental-strip-types --test tests/*.test.mjs",
+    "copy-idl": "cp target/idl/anchor_staking_token.json frontend/src/lib/idl.json && cp target/types/anchor_staking_token.ts frontend/src/lib/idl-types.ts",
+    "mint-tokens": "ANCHOR_PROVIDER_URL=${SOL_LOCALNET_RPC:-http://localhost:8899} ANCHOR_WALLET=$HOME/.config/solana/id.json npx tsx scripts/mint-tokens.ts",
+    "fund-vault": "tsx scripts/fund-vault.ts",
+    "setup-pool": "tsx scripts/setup-pool.ts",
+    "distribute": "ANCHOR_PROVIDER_URL=${SOL_LOCALNET_RPC:-http://localhost:8899} ANCHOR_WALLET=$HOME/.config/solana/id.json npx tsx scripts/distribute-tokens.ts",
+    "check-pool": "ANCHOR_PROVIDER_URL=${SOL_LOCALNET_RPC:-http://localhost:8899} ANCHOR_WALLET=$HOME/.config/solana/id.json npx tsx scripts/check-pool.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.32.1",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.4"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.6",
+    "@types/chai": "^4.3.11",
+    "@types/mocha": "^10.0.6",
+    "chai": "^4.4.1",
+    "mocha": "11.7.5",
+    "prettier": "^3.2.5",
+    "ts-mocha": "^10.0.0",
+    "tsx": "4.20.6",
+    "typescript": "^5.3.3"
+  }
+}

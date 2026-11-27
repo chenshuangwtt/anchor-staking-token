@@ -1,0 +1,20 @@
+[features]
+seeds = false
+skip-lint = false
+
+[programs.localnet]
+anchor_staking_token = "622xVyjYR8WRx4WcsoFhonE46PmVfcszreZ1nTA12Rnz"
+
+[programs.devnet]
+anchor_staking_token = "622xVyjYR8WRx4WcsoFhonE46PmVfcszreZ1nTA12Rnz"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# anchor test 会在运行此脚本前部署；持久化 8899 请只用带显式许可的 pnpm test。
+test = "pnpm test:integration:existing"
