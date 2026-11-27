@@ -18,6 +18,8 @@ pnpm build
 
 Rust 单元测试覆盖奖励、预算、Boost 等纯逻辑；`pnpm test:offline` 测试脚本辅助函数与预检；前端测试和构建检查展示、计算与类型。它们都不能代替真实链上验收。
 
+CI 只运行上述离线检查，不执行 `anchor test`、部署或链上写入。目前没有自动化合约安全审计；单元测试和 Devnet 手动验收均不能替代独立安全审计。
+
 ## Anchor 集成测试：现有 8899
 
 `pnpm test:integration:existing` 使用 `tsx + Mocha` 运行 `tests/anchor-staking-token.ts`，**不启动 validator、不部署 Program**。但它会写入现有持久化 Localnet。运行前人工确认链上二进制与当前 Rust 源码一致，先在 WSL 执行 `anchor build` 和 `pnpm copy-idl` 取得真实 IDL/Types，确认测试钱包有 SOL。

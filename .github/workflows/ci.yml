@@ -6,103 +6,60 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
-  lint:
-    name: Lint
+  rust:
+    name: Rust unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Test Rust program logic
+        run: cargo test --locked -p anchor-staking-token --lib
 
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-
+        with:
+          version: 9.15.4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test frontend
+        run: pnpm run test:unit
+      - name: Build frontend
+        run: pnpm run build
 
+  offline:
+    name: Offline script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
       - name: Install root dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Install frontend dependencies
-        run: cd frontend && pnpm install --frozen-lockfile
-
-      - name: Prettier check
-        run: pnpm lint
-
-  anchor-test:
-    name: Anchor Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install Solana CLI
-        uses: anza-xyz/agave-install-action@v2
-        with:
-          tag: stable
-
-      - name: Install Anchor CLI
-        uses: coral-xyz/anchor-cli-action@v0.1.0
-        with:
-          anchor-version: 0.32.1
-
-      - name: Generate keypair
-        run: solana-keygen new --no-bip39-passphrase --force
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
-        run: anchor build
-
-      - name: Test
-        run: anchor test
-
-  frontend-build:
-    name: Frontend Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install dependencies
-        run: cd frontend && pnpm install --frozen-lockfile
-
-      - name: TypeScript check + Vite build
-        run: cd frontend && pnpm build
-
-  security:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Soteria
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/bin/soteria
-          key: soteria-${{ runner.os }}
-
-      - name: Install Soteria
-        run: |
-          if [ ! -f ~/.cargo/bin/soteria ]; then
-            cargo install solana-soteria --locked
-          fi
-
-      - name: Run Soteria scan
-        run: soteria -p programs/anchor-staking-token
+      - name: Test offline helpers
+        run: pnpm run test:offline

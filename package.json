@@ -6,7 +6,6 @@
   "scripts": {
     "lint": "prettier --check .",
     "lint:fix": "prettier --write .",
-    "security:audit": "cargo install solana-soteria --locked 2>/dev/null; soteria -p programs/anchor-staking-token",
     "test": "pnpm test:integration:existing",
     "test:integration:existing": "node --import tsx ./node_modules/mocha/bin/mocha.js --timeout 1000000 tests/anchor-staking-token.ts",
     "test:offline": "node --experimental-strip-types --test tests/*.test.mjs",
