@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { Program } from "@coral-xyz/anchor";
 import {
   assertIntegrationPermission,
@@ -10,10 +10,13 @@ import {
   WRITE_APPROVAL,
 } from "./integration-preflight.ts";
 
-test("真实生成 IDL 的 coder 仅接受 camelCase 账户名，并计算真实长度", () => {
-  const rawIdl = JSON.parse(
-    readFileSync(new URL("../target/idl/anchor_staking_token.json", import.meta.url)),
-  );
+test("可用 IDL 的 coder 仅接受 camelCase 账户名，并计算真实长度", () => {
+  const generatedIdl = new URL("../target/idl/anchor_staking_token.json", import.meta.url);
+  // CI 不构建 Anchor；本地优先使用生成 IDL，缺失时使用仓库已提交的前端副本。
+  const idlPath = existsSync(generatedIdl)
+    ? generatedIdl
+    : new URL("../frontend/src/lib/idl.json", import.meta.url);
+  const rawIdl = JSON.parse(readFileSync(idlPath, "utf8"));
   const program = new Program(rawIdl, {});
   const names = ["PoolState", "RewardConfig", "UserStake", "UserRewardEntry"];
   for (const name of names) {
